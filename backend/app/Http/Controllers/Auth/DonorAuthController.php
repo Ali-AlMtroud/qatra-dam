@@ -8,16 +8,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Donor;
 use App\Models\Institution;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Donor registration, login and password reset (Tables 3-1 and 3-2).
- * Login: phone + password. The phone is proven by OTP (Firebase ID token) when the account is created and when the
- * password is reset; the server trusts only the phone number inside the verified token.
+ * Donor registration and login (Tables 3-1 and 3-2). Donors have no password: they sign in with their national ID or
+ * phone number and a one-time code. The browser sends the OTP through Firebase and posts the resulting ID token here;
+ * the server verifies it and trusts only the phone number inside the token.
  */
 class DonorAuthController extends Controller
 {
@@ -34,7 +32,6 @@ class DonorAuthController extends Controller
             'location_id' => 'required|integer|exists:location,Location_ID',
             'join_code' => 'nullable|string|exists:institution,Join_Code',
             'id_token' => 'required|string',
-            'password' => ['required', 'confirmed', self::passwordRule()],
         ], [
             'national_id.unique' => __('This national ID is already registered. Please log in.'),
             'dob.before_or_equal' => __('Donors must be at least 18 years old.'),
@@ -48,7 +45,6 @@ class DonorAuthController extends Controller
             'National_ID' => $data['national_id'],
             'Full_Name' => $data['full_name'],
             'Phone' => $phone,
-            'Password_Hash' => $data['password'],   // hashed by the model cast
             'Blood_Type' => $data['blood_type'],
             'Gender' => $data['gender'],
             'DOB' => $data['dob'],
@@ -64,59 +60,59 @@ class DonorAuthController extends Controller
         return response()->json($this->session($donor), 201);
     }
 
-    public function login(Request $request)
+    /**
+     * Login step 1: national ID or phone number -> the account's phone, where the code is sent. The screen shows the
+     * number masked; lookups are rate-limited per address and per identifier so numbers cannot be harvested in bulk.
+     */
+    public function lookup(Request $request)
     {
-        $data = $request->validate(['phone' => 'required|string|max:20', 'password' => 'required|string']);
-        $phone = self::normalizePhone($data['phone']);
-        $key = 'donor-login:'.$phone.'|'.$request->ip();
-        if (RateLimiter::tooManyAttempts($key, 5)) {
-            throw ValidationException::withMessages(['phone' => __('Too many attempts. Try again in a minute.')]);
+        $identifier = trim($request->validate(['identifier' => 'required|string|max:50'])['identifier']);
+        $key = 'donor-lookup:'.$request->ip();
+        $idKey = 'donor-lookup-id:'.$identifier;
+        if (RateLimiter::tooManyAttempts($key, 10) || RateLimiter::tooManyAttempts($idKey, 5)) {
+            throw ValidationException::withMessages(['identifier' => __('Too many attempts. Try again in a minute.')]);
+        }
+        RateLimiter::hit($key);
+        RateLimiter::hit($idKey);
+
+        $phone = self::normalizePhone($identifier);
+        $donor = $phone
+            ? Donor::where('Phone', $phone)->first()
+            : Donor::where('National_ID', preg_replace('/\s+/', '', $identifier))->first();
+        if (! $donor) {
+            throw ValidationException::withMessages(['identifier' => __('No donor account uses this national ID or phone number. Please register.')]);
         }
 
-        $donor = $phone ? Donor::where('Phone', $phone)->first() : null;
-        if ($donor && ! $donor->Password_Hash) {
-            // accounts created before passwords existed: the phone must be verified once to set one
-            throw ValidationException::withMessages(['password' => __('This account has no password yet. Use "Forgot password" to set one.')]);
-        }
-        if (! $donor || ! Hash::check($data['password'], $donor->Password_Hash)) {
-            RateLimiter::hit($key);
-            throw ValidationException::withMessages(['phone' => __('The phone number or password is wrong.')]);
-        }
-        RateLimiter::clear($key);
-
-        return response()->json($this->session($donor));
+        return response()->json([
+            'phone' => $donor->Phone,
+            'masked' => str_repeat('•', strlen($donor->Phone) - 4).substr($donor->Phone, -4),
+            'by' => $phone ? 'phone' : 'national_id',
+        ]);
     }
 
-    /** Forgot password: the OTP proves the phone, then the new password replaces the old one and old sessions end. */
-    public function resetPassword(Request $request)
+    /** 0936512408, 936512408, +963936512408 and 00963936512408 are the same mobile; anything else returns null. */
+    private static function normalizePhone(string $input): ?string
     {
-        $data = $request->validate([
-            'id_token' => 'required|string',
-            'password' => ['required', 'confirmed', self::passwordRule()],
-        ]);
+        if (! preg_match('/^[\s+()\-\d]+$/', $input)) {
+            return null;
+        }
+        $digits = preg_replace('/\D/', '', $input);
+        if (preg_match('/^(?:00963|963|0)?(9\d{8})$/', $digits, $m)) {
+            return '+963'.$m[1];
+        }
+
+        return null;
+    }
+
+    public function login(Request $request)
+    {
+        $data = $request->validate(['id_token' => 'required|string']);
         $donor = Donor::where('Phone', $this->verifiedPhone($data['id_token']))->first();
         if (! $donor) {
             throw ValidationException::withMessages(['phone' => __('No donor account uses this phone number. Please register.')]);
         }
-        $donor->forceFill(['Password_Hash' => $data['password']])->save();
-        $donor->tokens()->delete();
 
-        return response()->json($this->session($donor) + ['message' => __('Your password was changed.')]);
-    }
-
-    private static function passwordRule(): Password
-    {
-        return Password::min(8)->letters()->numbers();
-    }
-
-    /** 0936512408, 936512408 and +963936512408 are the same number; anything else returns null. */
-    private static function normalizePhone(string $input): ?string
-    {
-        $digits = preg_replace('/\D/', '', $input);
-        $digits = preg_replace('/^(00963|963)/', '', $digits);
-        $digits = ltrim($digits, '0');
-
-        return preg_match('/^9\d{8}$/', $digits) ? '+963'.$digits : null;
+        return response()->json($this->session($donor));
     }
 
     public function me(Request $request)

@@ -22,13 +22,12 @@ class Donor extends Authenticatable
 
     protected $guarded = ['Donor_ID'];
 
-    protected $hidden = ['National_ID', 'Password_Hash'];
+    protected $hidden = ['National_ID'];
 
     protected function casts(): array
     {
         return [
             'DOB' => 'date',
-            'Password_Hash' => 'hashed',
             'Deferral_Expiry_Date' => 'date',
             'Last_Donation_Date' => 'date',
             'Next_Eligibility_Date' => 'date',
@@ -40,7 +39,7 @@ class Donor extends Authenticatable
 
     public function getAuthPassword(): string
     {
-        return $this->Password_Hash ?? '';
+        return '';
     }
 
     /** Can donate today: not permanently deferred and the recovery period / temporary deferral has ended. */

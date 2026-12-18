@@ -30,8 +30,8 @@ Route::post('institutions/register', [RegistrationController::class, 'store'])->
 Route::prefix('auth')->group(function () {
     Route::post('staff/login', [StaffAuthController::class, 'login'])->middleware('throttle:20,1,staff-login');
     Route::post('donor/register', [DonorAuthController::class, 'register'])->middleware('throttle:10,1,donor-register');
+    Route::post('donor/lookup', [DonorAuthController::class, 'lookup'])->middleware('throttle:20,1,donor-lookup');
     Route::post('donor/login', [DonorAuthController::class, 'login'])->middleware('throttle:20,1,donor-login');
-    Route::post('donor/password/reset', [DonorAuthController::class, 'resetPassword'])->middleware('throttle:10,1,pw-reset');
     Route::post('staff/password/forgot', [StaffAuthController::class, 'forgotPassword'])->middleware('throttle:5,1,pw-forgot');
     Route::post('staff/password/reset', [StaffAuthController::class, 'resetPassword'])->middleware('throttle:10,1,pw-reset');
 

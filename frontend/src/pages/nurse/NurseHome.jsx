@@ -247,6 +247,7 @@ function DonationPanel({ appointment: a, onChange, onClose }) {
   const [result, setResult] = useState(null);
   const [vitals, setVitals] = useState({ blood_pressure: "", hemoglobin: "", pulse: "", temperature: "" });
   const [bed, setBed] = useState("");
+  const [idChecked, setIdChecked] = useState(false);
   const [finish, setFinish] = useState({ complication_notes: "", incomplete: false, blood_type: "" });
   const [defer, setDefer] = useState(null);
 
@@ -311,10 +312,14 @@ function DonationPanel({ appointment: a, onChange, onClose }) {
       )}
 
       {a.status === "Checked In" && a.vitals && (
-        <form onSubmit={(e) => { e.preventDefault(); call("start", { bed_number: Number(bed) }); }}>
+        <form onSubmit={(e) => { e.preventDefault(); call("start", { bed_number: Number(bed), id_checked: idChecked }); }}>
           <p className="hint">{t("nurse.vitalsOk", a.vitals)}</p>
           <label>{t("nurse.bed")}<input type="number" min="1" value={bed} onChange={(e) => setBed(e.target.value)} required dir="ltr" /></label>
-          <button>{t("nurse.startDraw")}</button>
+          <label className="check id-check">
+            <input type="checkbox" checked={idChecked} onChange={(e) => setIdChecked(e.target.checked)} required />
+            {t("nurse.idChecked", { id: d.national_id ?? "" })}
+          </label>
+          <button disabled={!idChecked}>{t("nurse.startDraw")}</button>
         </form>
       )}
 

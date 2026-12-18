@@ -118,10 +118,9 @@
     "Your request was sent. The system administrator will review it and give you your account.": "أُرسل طلبك. سيراجعه مدير النظام ويسلّمك بيانات حسابك.",
     "This request was already reviewed.": "تمت مراجعة هذا الطلب مسبقاً.",
     "The email or password is wrong.": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
-    "The phone number or password is wrong.": "رقم الهاتف أو كلمة المرور غير صحيحة.",
-    "This account has no password yet. Use \"Forgot password\" to set one.": "لا توجد كلمة مرور لهذا الحساب بعد. استخدم \"نسيت كلمة المرور\" لتعيين واحدة.",
-    "Your password was changed.": "تم تغيير كلمة المرور.",
     "If this email belongs to an account, a reset link was sent to it.": "إذا كان هذا البريد مرتبطاً بحساب، فقد أرسلنا إليه رابط إعادة التعيين.",
     "This reset link is invalid or has expired. Ask for a new one.": "رابط إعادة التعيين غير صالح أو منتهي الصلاحية. اطلب رابطاً جديداً.",
-    "Your password was changed. Sign in with the new password.": "تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة."
+    "Your password was changed. Sign in with the new password.": "تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.",
+    "No donor account uses this national ID or phone number. Please register.": "لا يوجد حساب متبرع بهذا الرقم الوطني أو رقم الهاتف. يرجى التسجيل.",
+    "Check the national ID against the donor's ID card before the draw.": "تحقق من مطابقة الرقم الوطني مع الهوية الشخصية للمتبرع قبل السحب."
 }

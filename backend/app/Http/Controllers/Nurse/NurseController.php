@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Nurse;
 
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
+use App\Models\SystemLog;
 use App\Models\Donor;
 use App\Services\Donation\DonationRecorder;
 use App\Support\DonationRules;
@@ -90,9 +91,23 @@ class NurseController extends Controller
 
     public function start(Request $request, int $id)
     {
-        $data = $request->validate(['bed_number' => 'required|integer|min:1']);
+        $data = $request->validate(
+            ['bed_number' => 'required|integer|min:1', 'id_checked' => 'accepted'],
+            ['id_checked.accepted' => __('Check the national ID against the donor\'s ID card before the draw.')],
+        );
+        $appointment = Appointment::with('donor')->findOrFail($id);
+        $started = $this->recorder->startDraw($request->user(), $appointment, $data['bed_number']);
+        SystemLog::create([
+            'Staff_ID' => $request->user()->Staff_ID,
+            'Facility_ID' => $request->user()->Facility_ID,
+            'Action' => 'Donor identity checked against ID card',
+            'Entity_Affected' => 'appointment',
+            'Entity_ID' => $appointment->Appointment_ID,
+            'Timestamp' => now(),
+            'Details' => ['donor_id' => $appointment->Donor_ID, 'bed' => $data['bed_number']],
+        ]);
 
-        return $this->present($this->recorder->startDraw($request->user(), Appointment::with('donor')->findOrFail($id), $data['bed_number']), true);
+        return $this->present($started, true);
     }
 
     public function complete(Request $request, int $id)

@@ -4,14 +4,14 @@ import api, { errorMessage } from "../api";
 import { useAuth } from "../auth/useAuth";
 import AuthLayout from "../components/AuthLayout";
 import PasswordInput from "../components/PasswordInput";
-import PhoneInput from "../components/PhoneInput";
-import { fullPhone } from "../phone";
+import PhoneVerify from "../components/PhoneVerify";
 import { LanguageToggle } from "../i18n/LanguageContext";
 import { useLanguage } from "../i18n/useLanguage";
 
 /**
- * Login (Table 3-2): donors with phone + password; staff, institution admins and system admins with email + password,
- * then the authenticator code. Both tabs link to "Forgot password".
+ * Login (Table 3-2): donors have no password: national ID or phone number, then a one-time code sent to the account's
+ * phone. Staff, institution admins and system admins: email + password, then the authenticator code, with
+ * "Forgot password" under the password field.
  */
 export default function Login() {
   const { t } = useLanguage();
@@ -35,9 +35,9 @@ export default function Login() {
   );
 }
 
-function ForgotLink({ type }) {
+function ForgotLink() {
   const { t } = useLanguage();
-  return <p className="forgot-link"><Link to={`/forgot-password?type=${type}`}>{t("login.forgot")}</Link></p>;
+  return <p className="forgot-link"><Link to="/forgot-password">{t("login.forgot")}</Link></p>;
 }
 
 function StaffLogin() {
@@ -73,7 +73,7 @@ function StaffLogin() {
     <form onSubmit={submit}>
       <label>{t("login.email")}<input type="email" value={form.email} onChange={set("email")} required autoComplete="username" dir="ltr" /></label>
       <label>{t("login.password")}<PasswordInput value={form.password} onChange={set("password")} required autoComplete="current-password" /></label>
-      <ForgotLink type="staff" />
+      <ForgotLink />
       {needsCode && (
         <label>{t("login.code")}<input value={form.code} onChange={set("code")} inputMode="numeric" maxLength={6} required autoFocus dir="ltr" /></label>
       )}
@@ -87,17 +87,29 @@ function DonorLogin() {
   const { t } = useLanguage();
   const { saveSession } = useAuth();
   const navigate = useNavigate();
-  const [number, setNumber] = useState("");
-  const [password, setPassword] = useState("");
+  const [identifier, setIdentifier] = useState("");
+  const [account, setAccount] = useState(null);   // { phone, masked } of the donor found
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  async function submit(e) {
+  async function find(e) {
     e.preventDefault();
     setBusy(true);
     setError("");
     try {
-      const { data } = await api.post("/auth/donor/login", { phone: fullPhone(number), password });
+      setAccount((await api.post("/auth/donor/lookup", { identifier })).data);
+    } catch (err) {
+      setError(errorMessage(err) ?? t("error.connection"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function login(idToken) {
+    setBusy(true);
+    setError("");
+    try {
+      const { data } = await api.post("/auth/donor/login", { id_token: idToken });
       saveSession(data);
       navigate("/");
     } catch (err) {
@@ -109,13 +121,17 @@ function DonorLogin() {
 
   return (
     <>
-      <form onSubmit={submit}>
-        <label>{t("login.phone")}<PhoneInput value={number} onChange={setNumber} /></label>
-        <label>{t("login.password")}<PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" /></label>
-        <ForgotLink type="donor" />
-        {error && <p className="error">{error}</p>}
-        <button disabled={busy}>{busy ? t("login.signingIn") : t("login.signIn")}</button>
-      </form>
+      {account ? (
+        <PhoneVerify fixedPhone={account.phone} masked={account.masked} onVerified={login} busy={busy} error={error}
+          onBack={() => { setAccount(null); setError(""); }} />
+      ) : (
+        <form onSubmit={find}>
+          <label>{t("login.identifier")}<input value={identifier} onChange={(e) => setIdentifier(e.target.value)} required autoComplete="username" dir="ltr" /></label>
+          <p className="hint">{t("login.identifierHint")}</p>
+          {error && <p className="error">{error}</p>}
+          <button disabled={busy}>{t("login.continue")}</button>
+        </form>
+      )}
       <p className="switch-link">{t("login.noAccount")} <Link to="/register">{t("login.register")}</Link></p>
     </>
   );

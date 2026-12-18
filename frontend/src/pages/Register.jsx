@@ -3,26 +3,21 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import api, { errorMessage } from "../api";
 import { useAuth } from "../auth/useAuth";
 import AuthLayout from "../components/AuthLayout";
-import PasswordInput from "../components/PasswordInput";
 import PhoneVerify from "../components/PhoneVerify";
 import { LanguageToggle } from "../i18n/LanguageContext";
 import { useLanguage } from "../i18n/useLanguage";
 
 const BLOOD_TYPES = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
-/**
- * Donor registration (Table 3-1): personal data and a password, then the phone is verified by OTP and the account is
- * created. Afterwards the donor signs in with phone + password.
- */
+/** Donor registration (Table 3-1): personal data, then the phone is verified by OTP and the account is created. */
 export default function Register() {
   const { t } = useLanguage();
   const { saveSession } = useAuth();
   const navigate = useNavigate();
-  const verifiedToken = useLocation().state?.idToken;   // phone already verified elsewhere
+  const verifiedToken = useLocation().state?.idToken;   // phone already verified on the login page
   const [cities, setCities] = useState([]);
   const [form, setForm] = useState({
     full_name: "", national_id: "", gender: "Male", dob: "", blood_type: "Unknown", location_id: "", join_code: "",
-    password: "", password_confirmation: "",
   });
   const [step, setStep] = useState("details");
   const [error, setError] = useState("");
@@ -49,11 +44,6 @@ export default function Register() {
 
   function next(e) {
     e.preventDefault();
-    if (form.password !== form.password_confirmation) {
-      setError(t("register.passwordMismatch"));
-      return;
-    }
-    setError("");
     if (verifiedToken) create(verifiedToken);
     else setStep("phone");
   }
@@ -93,11 +83,6 @@ export default function Register() {
           </label>
           </div>
           <label>{t("register.joinCode")}<input value={form.join_code} onChange={set("join_code")} dir="ltr" /></label>
-          <div className="form-pair">
-            <label>{t("login.password")}<PasswordInput value={form.password} onChange={set("password")} required minLength={8} autoComplete="new-password" /></label>
-            <label>{t("forgot.confirmPassword")}<PasswordInput value={form.password_confirmation} onChange={set("password_confirmation")} required autoComplete="new-password" /></label>
-          </div>
-          <p className="hint">{t("register.passwordRule")}</p>
           {error && <p className="error">{error}</p>}
           <button disabled={busy}>{verifiedToken ? t("register.submit") : t("common.continue")}</button>
         </form>

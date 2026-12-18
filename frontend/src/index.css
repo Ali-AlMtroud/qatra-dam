@@ -681,3 +681,4 @@ button, .button-link, .back-home, .chip { -webkit-tap-highlight-color: transpare
 .forgot-link a { font-weight: 600; text-decoration: none; }
 .forgot-link a:hover { text-decoration: underline; }
 .stack { display: grid; gap: 12px; }
+.id-check { padding: 10px 12px; border: 1px solid var(--line, #e5e7eb); border-radius: 10px; background: #fffaf0; }
