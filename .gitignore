@@ -1,0 +1,7 @@
+# five-year dataset (about 300 MB): regenerate with data/generate_data.py or copy it from the shared drive
+data/*.csv
+
+# Python
+__pycache__/
+*.pyc
+.venv/
