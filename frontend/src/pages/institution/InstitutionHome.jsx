@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import api, { errorMessage } from "../../api";
 import Loading from "../../components/Loading";
 import { useLanguage } from "../../i18n/useLanguage";
+import { formatNumber } from "../../format";
 
 /**
  * Institution portal: the join code to share (and renew), the members' contribution as aggregated figures only,
@@ -68,11 +69,11 @@ export default function InstitutionHome() {
         <div className="stat"><strong>#{data.rank}</strong><span>{t("institution.rankOf", { n: data.institutions })}</span></div>
         {data.city_rank && <div className="stat"><strong>#{data.city_rank}</strong><span>{t("institution.cityRank", { city: data.city })}</span></div>}
         <div className="stat"><strong>#{data.ratio_rank}</strong><span>{t("institution.ratioRank")}</span></div>
-        <div className="stat ok"><strong>{data.bags_donated.toLocaleString()}</strong><span>{t("institution.bags")}</span></div>
-        <div className="stat"><strong>{data.total_points.toLocaleString()}</strong><span>{t("institution.points")}</span></div>
-        <div className="stat"><strong>{data.points_per_member.toLocaleString()}</strong><span>{t("institution.perMember", { size: data.member_size.toLocaleString() })}</span></div>
-        <div className="stat"><strong>{data.points_this_year.toLocaleString()}</strong><span>{t("institution.thisYear")}</span></div>
-        <div className="stat"><strong>{data.members.toLocaleString()}</strong><span>{t("institution.members", { size: data.member_size.toLocaleString() })}</span></div>
+        <div className="stat ok"><strong>{formatNumber(data.bags_donated)}</strong><span>{t("institution.bags")}</span></div>
+        <div className="stat"><strong>{formatNumber(data.total_points)}</strong><span>{t("institution.points")}</span></div>
+        <div className="stat"><strong>{formatNumber(data.points_per_member)}</strong><span>{t("institution.perMember", { size: formatNumber(data.member_size) })}</span></div>
+        <div className="stat"><strong>{formatNumber(data.points_this_year)}</strong><span>{t("institution.thisYear")}</span></div>
+        <div className="stat"><strong>{formatNumber(data.members)}</strong><span>{t("institution.members", { size: formatNumber(data.member_size) })}</span></div>
       </div>
 
       <section className="card">
@@ -100,8 +101,8 @@ export default function InstitutionHome() {
                   <td>{r.rank <= 3 ? ["🥇", "🥈", "🥉"][r.rank - 1] : r.rank}</td>
                   <td>{r.name} <span className="hint">{t(`institutionType.${r.type}`)}</span></td>
                   <td>{r.city ?? "—"}</td>
-                  <td>{r.points.toLocaleString()}</td>
-                  <td>{r.per_member.toLocaleString()}</td>
+                  <td>{formatNumber(r.points)}</td>
+                  <td>{formatNumber(r.per_member)}</td>
                 </tr>
               ))}
             </tbody>

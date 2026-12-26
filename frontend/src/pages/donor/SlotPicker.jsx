@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import api from "../../api";
 import Loading from "../../components/Loading";
 import { useLanguage } from "../../i18n/useLanguage";
+import { formatDay } from "../../format";
 
 const BOOKING_DAYS = 14;
 
@@ -34,7 +35,7 @@ export default function SlotPicker({ facilityId, donationType, onPick, busy = fa
     return () => { current = false; };
   }, [facilityId, date, donationType, key]);
 
-  const label = (d) => d.toLocaleDateString(lang === "ar" ? "ar-SY" : "en-GB", { weekday: "short", day: "numeric", month: "short" });
+  const label = (d) => formatDay(d, lang);
 
   return (
     <div className="slot-picker">

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import api, { errorMessage } from "../../api";
 import Loading from "../../components/Loading";
 import { useLanguage } from "../../i18n/useLanguage";
+import { formatNumber } from "../../format";
 
 /** System admin: institution registrations. Approving creates the institution and its admin account (temporary password shown once). */
 export default function InstitutionRequests() {
@@ -81,7 +82,7 @@ export default function InstitutionRequests() {
                   <tr key={r.id} className={r.status === "Pending" ? "" : "muted-row"}>
                     <td>{r.name}<span className="hint range">{t(`institutionType.${r.type}`)} · <span dir="ltr">{r.created_at}</span></span></td>
                     <td>{r.city}</td>
-                    <td>{r.member_size.toLocaleString()}</td>
+                    <td>{formatNumber(r.member_size)}</td>
                     <td>{r.contact_name}<span className="hint range" dir="ltr">{r.contact_email}</span></td>
                     <td><span className={`badge ${r.status === "Approved" ? "green" : r.status === "Rejected" ? "red" : "amber"}`}>{t(`institutionRequests.status.${r.status}`)}</span>
                       {r.note && <span className="hint range">{r.note}</span>}</td>

@@ -3,6 +3,7 @@ import api from "../../api";
 import Loading from "../../components/Loading";
 import { auditLabel } from "../../components/auditLabel";
 import { useLanguage } from "../../i18n/useLanguage";
+import { formatNumber } from "../../format";
 
 const EMPTY = { q: "", facility_id: "", from: "", to: "" };
 
@@ -32,7 +33,7 @@ export default function SystemLogs() {
 
   return (
     <section className="card">
-      <h3>{t("admin.logs")}{data ? ` (${data.total.toLocaleString()})` : ""}</h3>
+      <h3>{t("admin.logs")}{data ? ` (${formatNumber(data.total)})` : ""}</h3>
       <form onSubmit={(e) => { e.preventDefault(); setQuery({ ...filters, q: filters.q.trim(), page: 1 }); }}>
         <div className="grid4">
           <label>{t("accounts.search")}<input value={filters.q} onChange={set("q")} placeholder={t("admin.logsSearch")} /></label>

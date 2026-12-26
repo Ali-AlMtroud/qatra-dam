@@ -1,4 +1,5 @@
 import { useLanguage } from "../i18n/useLanguage";
+import { formatNumber } from "../format";
 
 const REASONS = ["expired", "screening", "transport", "defect"];
 
@@ -19,7 +20,7 @@ export default function WasteReasons({ reasons, title }) {
               <li key={r} className={`reason-${r}`}>
                 <span className="reason-name">{t(`waste.${r}`)}</span>
                 <span className="reason-bar"><span style={{ width: `${pct}%` }} /></span>
-                <span className="reason-value">{n.toLocaleString()} <span className="hint">({pct}%)</span></span>
+                <span className="reason-value">{formatNumber(n)} <span className="hint">({pct}%)</span></span>
               </li>
             );
           })}

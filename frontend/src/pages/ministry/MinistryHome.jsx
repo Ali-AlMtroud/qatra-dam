@@ -5,6 +5,7 @@ import Loading from "../../components/Loading";
 import WasteReasons from "../../components/WasteReasons";
 import { useLanguage } from "../../i18n/useLanguage";
 import EmergencyTab from "../manager/EmergencyTab";
+import { formatNumber } from "../../format";
 
 /** Ministry of Health: the national dashboard, and regional or national emergency calls for a facility in need. */
 export default function MinistryHome() {
@@ -39,7 +40,7 @@ function Dashboard() {
   if (!overview) return <Loading />;
 
   const tiles = [
-    ["donors", overview.donors.toLocaleString()], ["eligible", overview.eligible_donors.toLocaleString()],
+    ["donors", formatNumber(overview.donors)], ["eligible", formatNumber(overview.eligible_donors)],
     ["facilities", overview.facilities], ["donationsMonth", overview.donations_month],
     ["transfusedMonth", overview.transfused_month], ["shortages", overview.shortages],
   ];
@@ -65,7 +66,7 @@ function Dashboard() {
               {overview.by_type.map((r) => (
                 <tr key={r.blood_type}>
                   <td><span dir="ltr">{r.blood_type}</span> {r.rare && <span className="badge red">{t("ministry.rare")}</span>}</td>
-                  <td>{r.rbc}</td><td>{r.total}</td><td>{r.reserved}</td><td>{r.under_testing}</td><td>{r.eligible_donors.toLocaleString()}</td>
+                  <td>{r.rbc}</td><td>{r.total}</td><td>{r.reserved}</td><td>{r.under_testing}</td><td>{formatNumber(r.eligible_donors)}</td>
                 </tr>
               ))}
             </tbody>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import api, { errorMessage } from "../../api";
 import Loading from "../../components/Loading";
 import { useLanguage } from "../../i18n/useLanguage";
+import { formatNumber } from "../../format";
 
 /** Account settings: the institution (university, company...) whose leaderboard gets the donor's future points. */
 export default function AccountSettings() {
@@ -44,7 +45,7 @@ export default function AccountSettings() {
             <span className="badge blue">{t(`institutionType.${institution.type}`)}</span>
             <ul className="facts">
               <li>{t("settings.myPoints", { n: institution.my_points })}</li>
-              <li>{t("settings.total", { n: institution.total_points.toLocaleString() })}</li>
+              <li>{t("settings.total", { n: formatNumber(institution.total_points) })}</li>
               {institution.rank && <li>{t("settings.rank", { n: institution.rank })}</li>}
             </ul>
           </div>
